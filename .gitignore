@@ -1,0 +1,26 @@
+@"
+# Виртуальное окружение
+venv/
+env/
+
+# Python
+__pycache__/
+*.pyc
+
+# Секреты и конфиги
+.env
+.env.local
+.env.*.local
+
+# База данных
+*.db
+*.sqlite
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+"@ | Out-File -FilePath .gitignore -Encoding UTF8s
