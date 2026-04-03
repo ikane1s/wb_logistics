@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Дашборд{% endblock %}
+{% block content %}
+<div class="mb-3">
+  <h1 class="h3">Панель управления логистикой {{ current_time.strftime('%d.%m.%Y %H:%M') }}</h1>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-3">
+    <div class="card p-3">
+      <div class="text-muted">Товаров</div>
+      <div class="fs-3">{{ stats.total_products }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card p-3">
+      <div class="text-muted">Заказов</div>
+      <div class="fs-3">{{ stats.total_orders }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card p-3">
+      <div class="text-muted">Продажи сегодня</div>
+      <div class="fs-3">{{ "{:,.0f}".format(stats.total_sales_today) }} ₽</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card p-3">
+      <div class="text-muted">Средняя доставка</div>
+      <div class="fs-3">{{ stats.avg_delivery_time }} ч</div>
+    </div>
+  </div>
+</div>
+
+<div class="card p-3 mt-3">
+  <h2 class="h5 mb-3">Последние заказы</h2>
+  <div class="table-responsive">
+    <table class="table table-sm" id="recentOrdersTable">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Товар</th>
+          <th>Кол-во</th>
+          <th>Сумма</th>
+          <th>Статус</th>
+          <th>Дата</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in recent_orders %}
+        <tr>
+          <td><a href="/orders/{{ order.order_id }}">{{ order.order_id }}</a></td>
+          <td>{{ order.product.name if order.product else '' }}</td>
+          <td>{{ order.quantity }}</td>
+          <td>{{ order.total_amount }}</td>
+          <td>{{ order.status.value }}</td>
+          <td>{{ order.created_at.strftime('%d.%m.%Y') }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card p-3 mt-3">
+  <h2 class="h5 mb-3">Распределение статусов</h2>
+  <canvas id="statusChart" height="120"></canvas>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script
+  src="https://cdn.jsdelivr.net/npm/datatables.net@2.1.8/js/dataTables.min.js"
+></script>
+<script>
+  $(document).ready(function () {
+    $("#recentOrdersTable").DataTable({
+      language: {
+        url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/ru.json",
+      },
+      order: [[5, "desc"]],
+    });
+  });
+
+  const ctx = document.getElementById("statusChart").getContext("2d");
+  new Chart(ctx, {
+    type: "doughnut",
+    data: {
+      labels: ["На складе", "В пути", "На ПВЗ", "Выкуплен", "Возврат", "Брак"],
+      datasets: [
+        {
+          data: [
+            {{ status_distribution.in_warehouse }},
+            {{ status_distribution.in_transit }},
+            {{ status_distribution.at_pvz }},
+            {{ status_distribution.picked_up }},
+            {{ status_distribution.returned }},
+            {{ status_distribution.damaged }},
+          ],
+          backgroundColor: [
+            "#0d6efd",
+            "#ffc107",
+            "#6f42c1",
+            "#198754",
+            "#dc3545",
+            "#6c757d",
+          ],
+        },
+      ],
+    },
+  });
+</script>
+{% endblock %}

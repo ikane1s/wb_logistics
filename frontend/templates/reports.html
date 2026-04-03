@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Отчеты{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Отчеты</h1>
+
+<div class="card p-3">
+  <div class="d-flex gap-2 align-items-center mb-3">
+    <a href="#" class="btn btn-outline-primary btn-sm" data-report="status" onclick="return false;">Статусный отчет</a>
+    <a href="#" class="btn btn-outline-primary btn-sm" data-report="warehouse" onclick="return false;">Матрица складов</a>
+    <button class="btn btn-primary btn-sm" onclick="generateReport()">Сформировать</button>
+  </div>
+
+  <div id="reportOutput"></div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  let currentReport = "status";
+  document.querySelectorAll("[data-report]").forEach((el) =>
+    el.addEventListener("click", (e) => {
+      e.preventDefault();
+      currentReport = el.dataset.report;
+    })
+  );
+
+  async function generateReport() {
+    const url =
+      currentReport === "status"
+        ? "/api/reports/full-status?format=html"
+        : "/api/reports/warehouse-matrix";
+    const resp = await fetch(url);
+    const html = await resp.text();
+    document.getElementById("reportOutput").innerHTML = html;
+  }
+</script>
+{% endblock %}

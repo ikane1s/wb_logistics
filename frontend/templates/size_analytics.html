@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Аналитика размеров{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Аналитика по размерам</h1>
+
+<div class="card p-3">
+  <canvas id="sizeChart" height="120"></canvas>
+  <div class="text-muted mt-2">Данные берутся из `/api/reports/size-analytics` (нужно реализовать).</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  fetch("/api/reports/size-analytics")
+    .then((r) => r.json())
+    .then((data) => {
+      const labels = data.map((s) => s.size_name);
+      const sold = data.map((s) => s.total_sold);
+      new Chart(document.getElementById("sizeChart"), {
+        type: "bar",
+        data: {
+          labels: labels,
+          datasets: [
+            { label: "Продано", data: sold, backgroundColor: "#0d6efd" },
+          ],
+        },
+      });
+    });
+</script>
+{% endblock %}

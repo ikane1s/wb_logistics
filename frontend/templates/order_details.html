@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Заказ {{ order.order_id if order else '' }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Заказ {{ order.order_id if order else '' }}</h1>
+
+{% if not order %}
+<div class="alert alert-warning">Заказ не найден.</div>
+{% else %}
+<div class="card p-3">
+  <div><strong>Статус:</strong> {{ order.status.value }}</div>
+  <div><strong>Товар:</strong> {{ order.product.name if order.product else '' }}</div>
+  <div><strong>Кол-во:</strong> {{ order.quantity }}</div>
+  <div><strong>Сумма:</strong> {{ order.total_amount }}</div>
+  <div><strong>Создан:</strong> {{ order.created_at.strftime('%d.%m.%Y %H:%M') }}</div>
+</div>
+{% endif %}
+{% endblock %}

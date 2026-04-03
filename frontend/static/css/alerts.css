@@ -1,0 +1,19 @@
+.alert-critical {
+  background-color: #f8d7da !important;
+  border-left: 4px solid #dc3545 !important;
+  cursor: pointer;
+}
+.alert-warning {
+  background-color: #fff3cd !important;
+  border-left: 4px solid #ffc107 !important;
+  cursor: pointer;
+}
+.problem-tooltip {
+  position: absolute;
+  z-index: 1000;
+  background: #2c3e50;
+  color: white;
+  padding: 12px;
+  border-radius: 8px;
+  max-width: 320px;
+}

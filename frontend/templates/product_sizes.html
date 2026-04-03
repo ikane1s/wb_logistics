@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Размеры товара{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Размеры товара #{{ nm_id }}</h1>
+
+<div class="card p-3">
+  <div class="table-responsive">
+    <table class="table table-sm" id="sizesTable">
+      <thead>
+        <tr>
+          <th>Размер</th>
+          <th>SKU</th>
+          <th>Цена</th>
+          <th>На складе</th>
+          <th>Продано</th>
+          <th>Возвраты %</th>
+          <th>Дней запаса</th>
+          <th>Действия</th>
+        </tr>
+      </thead>
+      <tbody id="sizesTableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+{% include "recommendations_panel.html" %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const nmId = {{ nm_id }};
+  async function loadSizes() {
+    const resp = await fetch(`/api/reports/sizes-with-alerts/${nmId}`);
+    const sizes = await resp.json();
+    const tbody = document.getElementById("sizesTableBody");
+    tbody.innerHTML = "";
+    for (const s of sizes) {
+      const row = tbody.insertRow();
+      row.innerHTML = `
+        <td>${s.size_name} ${s.alert_level !== "none" ? "⚠️" : ""}</td>
+        <td>${s.sku_id}</td>
+        <td>${s.price} ₽</td>
+        <td class="stock-cell" data-alert-message="${s.alert_message || ""}" data-recommendations='${JSON.stringify(s.recommendations || [])}'>${s.current_stock}</td>
+        <td>${s.total_sold}</td>
+        <td class="return-cell" data-alert-message="${s.alert_message || ""}" data-recommendations='${JSON.stringify(s.recommendations || [])}'>${s.return_rate}%</td>
+        <td>${s.days_of_stock}</td>
+        <td><a class="btn btn-sm btn-outline-secondary" href="#" onclick="return false;">Рекомендации</a></td>
+      `;
+      if (s.alert_level === "critical") row.classList.add("table-danger");
+      else if (s.alert_level === "warning") row.classList.add("table-warning");
+    }
+  }
+
+  loadSizes();
+</script>
+<script src="{{ url_for('static', path='js/recommendationsPanel.js') }}"></script>
+{% endblock %}
